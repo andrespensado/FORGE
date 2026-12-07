@@ -2,15 +2,15 @@
 
 **Spanish version:** [README_es.md](README_es.md).
 
-FORGE is a local project for building reusable Python tools through a controlled process of generation, independent validation, human approval, and isolated execution. The goal is for an agent to retrieve an approved tool in a later session without generating it again.
+FORGE is a local harness for building reusable Python tools through controlled generation, independent validation, human approval, and isolated execution. The goal is for an agent to retrieve an approved tool in a later session without generating it again. The MVP uses E2B for isolated execution behind a provider independent sandbox contract; a self managed Docker provider is a future extension.
 
-**Current status:** work in progress. The CLI runs a deterministic LangGraph demo; it does not yet generate tools with an LLM or execute tool code in Docker. The architecture, scope, and acceptance criteria are documented in [FORGE.md](FORGE.md) (in Spanish).
+**Current status:** FOR-001 and FOR-002 are complete. The CLI runs a deterministic LangGraph demo, and the versioned SQLite registry and data contracts are in place. The E2B sandbox integration, LLM tool generation, and end to end workflow are still in development. Architecture, scope, and acceptance criteria are documented in [FORGE.md](FORGE.md) (in Spanish).
 
 ## Implemented so far
 
-- A LangGraph demo with success and rejection paths, without an LLM or Docker, plus introductory exercises in `src/labs/langgraph/`.
-- Pydantic contracts for proposals, tool versions, validation reports, approvals, and execution results.
-- A SQLite registry with transactions, versions, dependencies per version, and reports and approvals linked to a specific version.
+- A LangGraph demo with success and rejection paths, without an LLM or live sandbox, plus introductory exercises in `src/labs/langgraph/`.
+- Pydantic contracts for proposals, tool versions, validation reports, approvals, execution requests, and execution results.
+- A SQLite registry with transactions, immutable tool versions, dependencies per version, reports and approvals linked to a specific version, and separate execution request and result records.
 - Hash calculation and verification, registry queries, and an executability check based on approval and integrity.
 - Automated tests for the CLI, contracts, and registry.
 
@@ -31,8 +31,7 @@ The two CLI commands take the success and rejection paths of a small demo and re
 
 | Ticket | What remains |
 |---|---|
-| **FOR-002 — Registry** | Finish `register_version()` so it creates a new version without changing the previous one, assigns its version number and parent, and resets validation and approval data. Add tests for that flow. |
-| **FOR-003 — Sandbox** | Build the runner and Docker supervisor, pin the image, and verify isolation, resource limits, timeouts, and cleanup. The current `Dockerfile` and `runner.py` are only starting points. |
+| **FOR-003 — Sandbox** | Complete the E2B backend and Forge's execution supervisor behind a provider independent contract; verify dependency policy, isolation, network restrictions, concurrency, timeouts, and cleanup. Docker is a future provider option. |
 | **FOR-004 — Validation** | Add static analysis, dependency policy, independent functional tests, and complete validation reports. |
 | **FOR-005 — LLM** | Integrate the planner and generator with structured output and limits on calls and model usage. |
 | **FOR-006 — LangGraph and approval** | Connect the services in the real graph, limit repair attempts, and support pause and resume for human approval. |
@@ -49,7 +48,8 @@ Each ticket, its acceptance criteria, and the distinction between MVP requiremen
 | `src/forge/registry/` | SQLite persistence, service, and integrity checks. |
 | `src/forge/agent/` | State and future graph integration. |
 | `src/forge/validation.py` | Checks performed before registration. |
-| `src/sandbox/` | Starting point for the isolated runner. |
+| `src/forge/sandbox/` | E2B backend, execution supervisor, and sandbox runtime under development. |
+| `src/sandbox/` | Early Docker scaffold, reserved for a future local provider. |
 | `tests/` | Automated tests. |
 
 ## Music for the project

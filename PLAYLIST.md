@@ -10,31 +10,32 @@ A living archive of musical discoveries, interesting sounds, influential artists
 
 Full albums listened to, discovered, or worth revisiting.
 
-Collection
-- OCTANE — Don Toliver
-Artist: Don Toliver
-Type: Album
-Tags: hip-hop, trap, psychedelic
-Status: listening
+### Collection
 
-- NITROUS — Don Toliver
-Artist: Don Toliver
-Type: Album
-Tags: hip-hop, trap
-Status: new release
+- **OCTANE — Don Toliver**
+  - Artist: Don Toliver
+  - Type: Album
+  - Tags: hip-hop, trap, psychedelic
+  - Status: listening
 
-- In New York — Michel Sardaby
-Artist: Michel Sardaby
-Type: Album
-Tags: jazz, piano jazz
-Status: discovered
+- **NITROUS — Don Toliver**
+  - Artist: Don Toliver
+  - Type: Album
+  - Tags: hip-hop, trap
+  - Status: new release
 
-- LOVE MEMORIES 2 — Komojo
-Artist: Komojo
-Type: Album
-Tags: alternative, underground
-Status: new release
-Notes: crazy visuals from mason.vm
+- **In New York — Michel Sardaby**
+  - Artist: Michel Sardaby
+  - Type: Album
+  - Tags: jazz, piano jazz
+  - Status: discovered
+
+- **LOVE MEMORIES 2 — Komojo**
+  - Artist: Komojo
+  - Type: Album
+  - Tags: alternative, underground
+  - Status: new release
+  - Notes: crazy visuals from mason.vm
 
 ## SINGLES
 
@@ -43,31 +44,35 @@ Individual tracks, standalone releases, and songs worth keeping track of.
 Local artists, classics, underground discoveries, and more mainstream options make up this collection.
 
 ### Hip-Hop / Trap / Rap
-Body — Don Toliver
-GATITAS SANDUNGUERAS VOL.1 — Alvaro Diaz, Feid
-tiger driver '91 — Jim Legxacy
-new david bowie — Jim Legxacy
-Dreams, Farytales, Fantasies — A$AP Ferg
-Both Eyes Closed — A$AP Rocky
-I smoke my brain away — A$AP Rocky
-SPORTLIFE — Nabi Kichta
-Grime x Soul — Dave, Skepta, JME, Wiley, Kano, Wretch 32, Chip, MIST, Niko B & Kibo (mello on YT)
+
+- Body — Don Toliver
+- GATITAS SANDUNGUERAS VOL.1 — Alvaro Diaz, Feid
+- tiger driver '91 — Jim Legxacy
+- new david bowie — Jim Legxacy
+- Dreams, Farytales, Fantasies — A$AP Ferg
+- Both Eyes Closed — A$AP Rocky
+- I smoke my brain away — A$AP Rocky
+- SPORTLIFE — Nabi Kichta
+- Grime x Soul — Dave, Skepta, JME, Wiley, Kano, Wretch 32, Chip, MIST, Niko B & Kibo (mello on YT)
 
 ### R&B / Soul
-Sunday Again — 6LACK, 2Chainz
-Upset — Brent Faiyaz
-All that matters — 6LACK, Leon Thomas, AZ Chike
+
+- Sunday Again — 6LACK, 2Chainz
+- Upset — Brent Faiyaz
+- All that matters — 6LACK, Leon Thomas, AZ Chike
 
 ### Jazz / Instrumental
-Caravan — John Watson
-Early Summer — Ryo Fukui
-A Taste of Honey - Paul Desmond
-Koto Song - Dave Bubreck
-The World Is a Ghetto - George Benson
+
+- Caravan — John Watson
+- Early Summer — Ryo Fukui
+- A Taste of Honey - Paul Desmond
+- Koto Song - Dave Bubreck
+- The World Is a Ghetto - George Benson
 
 ### Local / Alternative / Electronic
-cArdio — Komojo
-tubienlosabes — Komojo, JorgeM
+
+- cArdio — Komojo
+- tubienlosabes — Komojo, JorgeM
 
 ## LISTENING NOTES
 

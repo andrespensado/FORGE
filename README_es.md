@@ -2,15 +2,15 @@
 
 **Versión en inglés:** [README.md](README.md).
 
-FORGE es un proyecto local para crear herramientas Python reutilizables con un proceso controlado de generación, validación independiente, aprobación humana y ejecución aislada. El objetivo es que un agente pueda recuperar una herramienta aprobada en una sesión posterior sin volver a generarla.
+FORGE es un harness local para crear herramientas Python reutilizables mediante generación controlada, validación independiente, aprobación humana y ejecución aislada. El objetivo es que un agente pueda recuperar una herramienta aprobada en una sesión posterior sin volver a generarla. El MVP utilizará E2B para la ejecución aislada mediante un contrato independiente del proveedor; Docker queda como futura alternativa autogestionada.
 
-**Estado actual:** prototipo en desarrollo. La CLI ejecuta una demostración determinista de LangGraph; todavía no genera herramientas con un LLM ni ejecuta código de herramientas en Docker. La arquitectura, el alcance y los criterios de aceptación están en [FORGE.md](FORGE.md).
+**Estado actual:** FOR-001 y FOR-002 están terminados. La CLI ejecuta una demostración determinista de LangGraph y ya existen los contratos y el registro SQLite versionado. La integración con E2B, la generación con LLM y el flujo completo siguen en desarrollo. La arquitectura, el alcance y los criterios de aceptación están en [FORGE.md](FORGE.md).
 
 ## Qué hay implementado
 
-- Demostración de LangGraph con rutas de éxito y rechazo, sin LLM ni Docker, y ejercicios introductorios en `src/labs/langgraph/`.
-- Contratos Pydantic para propuestas, versiones de herramientas, informes, aprobaciones y resultados de ejecución.
-- Registro SQLite con transacciones, versiones, dependencias por versión, informes y aprobaciones vinculados a una versión concreta.
+- Demostración de LangGraph con rutas de éxito y rechazo, sin LLM ni sandbox real, y ejercicios introductorios en `src/labs/langgraph/`.
+- Contratos Pydantic para propuestas, versiones de herramientas, informes, aprobaciones, peticiones y resultados de ejecución.
+- Registro SQLite con transacciones, versiones inmutables de herramientas, dependencias por versión, informes y aprobaciones vinculados a una versión concreta, y registros separados de petición y resultado de ejecución.
 - Cálculo y comprobación de resúmenes criptográficos, consultas del registro y comprobación de ejecutabilidad basada en aprobación e integridad.
 - Pruebas automatizadas para la CLI, los contratos y el registro.
 
@@ -31,8 +31,7 @@ Las dos llamadas a la CLI recorren las ramas de una pequeña demostración y dev
 
 | Ticket | Trabajo pendiente |
 |---|---|
-| **FOR-002 — Registro** | Terminar `register_version()` para crear una versión nueva sin modificar la anterior, asignar número y versión padre, y reiniciar los datos de validación y aprobación. Completar las pruebas de ese flujo. |
-| **FOR-003 — Sandbox** | Construir el ejecutor y el supervisor Docker, fijar la imagen y comprobar aislamiento, límites, tiempos de espera y limpieza. El `Dockerfile` y `runner.py` actuales son solo puntos de partida. |
+| **FOR-003 — Sandbox** | Completar el backend E2B y el supervisor de Forge tras un contrato independiente del proveedor; comprobar política de dependencias, aislamiento, restricciones de red, concurrencia, tiempos de espera y limpieza. Docker queda como opción futura. |
 | **FOR-004 — Validación** | Añadir análisis estático, política de dependencias, pruebas funcionales independientes y generación de informes completos. |
 | **FOR-005 — LLM** | Integrar el planificador y el generador con salida estructurada y límites de llamadas y de consumo del modelo. |
 | **FOR-006 — LangGraph y aprobación** | Conectar los servicios en el grafo real, controlar los intentos de reparación y permitir pausa y reanudación para aprobación humana. |
@@ -49,7 +48,8 @@ El detalle de cada ticket y la separación entre requisitos del MVP y ampliacion
 | `src/forge/registry/` | Persistencia SQLite, servicio e integridad. |
 | `src/forge/agent/` | Estado y futura integración del grafo. |
 | `src/forge/validation.py` | Comprobaciones previas al registro. |
-| `src/sandbox/` | Base del futuro ejecutor aislado. |
+| `src/forge/sandbox/` | Backend E2B, supervisor de ejecución y runtime del sandbox en desarrollo. |
+| `src/sandbox/` | Estructura inicial de Docker, reservada para una futura alternativa local. |
 | `tests/` | Pruebas automatizadas. |
 
 ## Música del proyecto
