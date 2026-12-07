@@ -1,0 +1,12 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+data/
+FORGE.md
+FORGE_DEPENDENCIES.md
+LEARNING_RESOURCES.md

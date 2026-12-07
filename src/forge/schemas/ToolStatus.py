@@ -1,0 +1,13 @@
+from enum import StrEnum
+
+
+class ToolStatus(StrEnum):
+    CANDIDATE = "CANDIDATE"
+    QUARANTINED = "QUARANTINED"
+    TESTING = "TESTING"
+    VALIDATED = "VALIDATED"
+    APPROVED = "APPROVED"
+    ACTIVE = "ACTIVE"
+    REJECTED = "REJECTED"
+    REVOKED = "REVOKED"
+    DEPRECATED = "DEPRECATED"
