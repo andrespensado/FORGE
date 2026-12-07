@@ -69,7 +69,7 @@ def register_version(
     )
 
     new_tool.status = ToolStatus.CANDIDATE
-    new_tool.version = get_latest_tool_version(conn, new_tool.id).version + 1
+    new_tool.version = get_latest_tool_version(conn, new_tool.tool_id).version + 1
     new_tool.created_at = datetime.now(UTC)
     new_tool.parent_version = tool.version
     new_tool.validation_report_id = None
