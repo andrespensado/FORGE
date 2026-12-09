@@ -54,6 +54,7 @@ Esta colección reúne artistas locales, clásicos, descubrimientos de la escena
 - I smoke my brain away — A$AP Rocky
 - SPORTLIFE — Nabi Kichta
 - Grime x Soul — Dave, Skepta, JME, Wiley, Kano, Wretch 32, Chip, MIST, Niko B & Kibo (mello on YT)
+- Dealer — Justforchaz
 
 ### R&B / Soul
 
@@ -61,14 +62,23 @@ Esta colección reúne artistas locales, clásicos, descubrimientos de la escena
 - Upset — Brent Faiyaz
 - All that matters — 6LACK, Leon Thomas, AZ Chike
 
+### Rock & Roll
+
+- Come As You Are — Nirvana
+- King of Pain - The Police
+- Wish You Were Here — Pink Floyd
+
 ### Jazz / Instrumental
 
 - Caravan — John Watson
 - Early Summer — Ryo Fukui
-- A Taste of Honey - Paul Desmond
-- Koto Song - Dave Bubreck
-- The World Is a Ghetto - George Benson
-- Here's That Rainy Day - Wes Montgomery
+- A Taste of Honey — Paul Desmond
+- Koto Song — Dave Bubreck
+- The World Is a Ghetto — George Benson
+- Here's That Rainy Day — Wes Montgomery
+- Contractions And Streching — Joe Pugliese
+- I Have a Woman Inside My Sould — Yoko Ono
+- Goin — Kennyflowers
 
 ### Local / Alternativa / Electrónica
 
@@ -80,7 +90,7 @@ Esta colección reúne artistas locales, clásicos, descubrimientos de la escena
 
 Tema random que he descubierto o que he vuelto a escuchar mientras trabajaba en FORGE.
 
-- El viejo engome — Latin Tempo
+- El Viejo Engome — Latin Tempo
 
 ## NOTAS DE ESCUCHA
 

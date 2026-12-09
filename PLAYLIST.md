@@ -61,6 +61,12 @@ Local artists, classics, underground discoveries, and more mainstream options ma
 - Upset — Brent Faiyaz
 - All that matters — 6LACK, Leon Thomas, AZ Chike
 
+### Rock & Roll
+
+- Come As You Are — Nirvana
+- King of Pain - The Police
+- Wish You Were Here — Pink Floyd
+
 ### Jazz / Instrumental
 
 - Caravan — John Watson
@@ -69,6 +75,9 @@ Local artists, classics, underground discoveries, and more mainstream options ma
 - Koto Song - Dave Bubreck
 - The World Is a Ghetto - George Benson
 - Here's That Rainy Day - Wes Montgomery
+- Contractions And Streching - Joe Pugliese
+- I Have a Woman Inside My Sould - Yoko Ono
+- Goin — Kennyflowers
 
 ### Local / Alternative / Electronic
 
@@ -80,7 +89,7 @@ Local artists, classics, underground discoveries, and more mainstream options ma
 
 Random song that I've found or came back to while working on FORGE.
 
-- El viejo engome — Latin Tempo
+- El Viejo Engome — Latin Tempo
 
 ## LISTENING NOTES
 
