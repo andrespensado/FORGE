@@ -68,11 +68,19 @@ Esta colección reúne artistas locales, clásicos, descubrimientos de la escena
 - A Taste of Honey - Paul Desmond
 - Koto Song - Dave Bubreck
 - The World Is a Ghetto - George Benson
+- Here's That Rainy Day - Wes Montgomery
 
 ### Local / Alternativa / Electrónica
 
 - cArdio — Komojo
 - tubienlosabes — Komojo, JorgeM
+- There’s Something Here for Us Both — Vegyn
+
+### WILD CARD
+
+Tema random que he descubierto o que he vuelto a escuchar mientras trabajaba en FORGE.
+
+- El viejo engome — Latin Tempo
 
 ## NOTAS DE ESCUCHA
 

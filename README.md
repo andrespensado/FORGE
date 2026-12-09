@@ -31,8 +31,8 @@ The two CLI commands take the success and rejection paths of a small demo and re
 
 | Ticket | What remains |
 |---|---|
-| **FOR-003 — Sandbox** | Complete the E2B backend and Forge's execution supervisor behind a provider independent contract; verify dependency policy, isolation, network restrictions, concurrency, timeouts, and cleanup. Docker is a future provider option. |
-| **FOR-004 — Validation** | Add static analysis, dependency policy, independent functional tests, and complete validation reports. |
+| **FOR-003 — Sandbox** | Complete the E2B backend and Forge's execution supervisor behind a provider independent contract; verify direct dependency policy, isolation, network restrictions, timeouts, cancellation, and cleanup. Docker is a future provider option. |
+| **FOR-004 — Validation** | Add static analysis, dependency policy, independent functional tests, complete validation reports, and concurrent execution with a separate provider instance per run. |
 | **FOR-005 — LLM** | Integrate the planner and generator with structured output and limits on calls and model usage. |
 | **FOR-006 — LangGraph and approval** | Connect the services in the real graph, limit repair attempts, and support pause and resume for human approval. |
 | **FOR-007 — Procedural memory** | Retrieve each tool's context and demonstrate reuse of an approved version across sessions. |

@@ -31,8 +31,8 @@ Las dos llamadas a la CLI recorren las ramas de una pequeña demostración y dev
 
 | Ticket | Trabajo pendiente |
 |---|---|
-| **FOR-003 — Sandbox** | Completar el backend E2B y el supervisor de Forge tras un contrato independiente del proveedor; comprobar política de dependencias, aislamiento, restricciones de red, concurrencia, tiempos de espera y limpieza. Docker queda como opción futura. |
-| **FOR-004 — Validación** | Añadir análisis estático, política de dependencias, pruebas funcionales independientes y generación de informes completos. |
+| **FOR-003 — Sandbox** | Completar el backend E2B y el supervisor de Forge tras un contrato independiente del proveedor; comprobar política de dependencias directas, aislamiento, restricciones de red, tiempos de espera, cancelación y limpieza. Docker queda como opción futura. |
+| **FOR-004 — Validación** | Añadir análisis estático, política de dependencias, pruebas funcionales independientes, informes completos y ejecuciones simultáneas con una instancia de proveedor por solicitud. |
 | **FOR-005 — LLM** | Integrar el planificador y el generador con salida estructurada y límites de llamadas y de consumo del modelo. |
 | **FOR-006 — LangGraph y aprobación** | Conectar los servicios en el grafo real, controlar los intentos de reparación y permitir pausa y reanudación para aprobación humana. |
 | **FOR-007 — Memoria procedimental** | Recuperar el contexto de cada herramienta y demostrar la reutilización de una versión aprobada entre sesiones. |

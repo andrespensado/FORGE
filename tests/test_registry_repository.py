@@ -10,7 +10,7 @@ import pytest
 from forge.registry import repository
 from forge.registry.database import Database
 from forge.registry.integrity import verify_code_hash
-from forge.registry.service import (
+from forge.services.registry_service import (
     get_active_tools,
     get_approval,
     get_latest_approved_version,
@@ -57,7 +57,6 @@ def candidate(
             "policy_version": "policy-v1",
             "runner_version": "runner-v1",
             "dependencies": dependencies or [],
-            "resolved_dependencies": None,
             "runtime_version": "python-3.12",
         }
     )
@@ -260,8 +259,8 @@ def test_dependencies_are_versioned_and_only_active_tools_are_discoverable(
             conn, candidate(tool_id, 2, [{"name": "pandas", "version": "2.2.3"}])
         )
         assert repository.list_active_versions(conn) == []
-        assert repository.set_resolution(conn, tool_id, 1, HASH, [], ENVIRONMENT)
-        assert not repository.set_resolution(conn, tool_id, 1, HASH, [], ENVIRONMENT)
+        assert repository.set_environment(conn, tool_id, 1, HASH, ENVIRONMENT)
+        assert not repository.set_environment(conn, tool_id, 1, HASH, ENVIRONMENT)
         assert not repository.set_status(conn, tool_id, 2, "TESTING", "ACTIVE")
         assert repository.set_status(conn, tool_id, 1, "CANDIDATE", "ACTIVE")
         latest = repository.get_latest_version(conn, tool_id)
@@ -272,11 +271,11 @@ def test_dependencies_are_versioned_and_only_active_tools_are_discoverable(
         first = repository.get_version(conn, tool_id, 1)
         second = repository.get_version(conn, tool_id, 2)
         assert json.loads(first["dependencies"]) == []
-        assert json.loads(first["resolved_dependencies"]) == []
+        assert first["environment_id"] == ENVIRONMENT
         assert json.loads(second["dependencies"]) == [
             {"name": "pandas", "version": "2.2.3"}
         ]
-        assert second["resolved_dependencies"] is None
+        assert second["environment_id"] is None
         assert [row["version"] for row in repository.list_active_versions(conn)] == [1]
         assert get_latest_approved_version(conn, tool_id) is None
         assert [tool.version for tool in list_tools(conn)] == [2]
@@ -290,7 +289,7 @@ def test_report_and_approval_must_match_exact_version(database: Database) -> Non
     with database.transaction() as conn:
         repository.insert_tool(conn, candidate(tool_id, 1))
         repository.insert_version(conn, candidate(tool_id, 1))
-        assert repository.set_resolution(conn, tool_id, 1, HASH, [], ENVIRONMENT)
+        assert repository.set_environment(conn, tool_id, 1, HASH, ENVIRONMENT)
         report = {
             "report_id": report_id,
             "tool_id": tool_id,
@@ -361,6 +360,7 @@ def test_report_and_approval_must_match_exact_version(database: Database) -> Non
             repository.get_validation_report(conn, report_id)["environment_id"]
             == ENVIRONMENT
         )
+        assert json.loads(repository.get_validation_report(conn, report_id)["dependencies"]) == []
 
 
 def test_foreign_keys_and_json_constraints_are_active(database: Database) -> None:
@@ -407,7 +407,6 @@ def test_execution_and_episode_are_recorded(database: Database) -> None:
                         "status": "RUNTIME_ERROR",
                         "duration_ms": 4,
                         "timeout": False,
-                        "oom": False,
                         "created_at": datetime.now(UTC),
                         "bounded_logs": "é" * 32_769,
                     }
@@ -422,7 +421,6 @@ def test_execution_and_episode_are_recorded(database: Database) -> None:
                     "output": {"total": 3},
                     "duration_ms": 4,
                     "timeout": False,
-                    "oom": False,
                     "created_at": datetime.now(UTC),
                 }
             ),
@@ -508,6 +506,9 @@ def test_initialize_migrates_existing_executions(tmp_path) -> None:
         assert request["tool_id"] == tool_id
         assert request["input_data"] is None  # The old table never recorded it.
         assert json.loads(result["output"]) == {"total": 3}
+        assert "oom" not in {
+            row["name"] for row in conn.execute("PRAGMA table_info(execution_results)")
+        }
         assert conn.execute(
             "SELECT 1 FROM sqlite_master WHERE name = 'executions'"
         ).fetchone() is None
@@ -542,6 +543,47 @@ def test_initialize_adds_dependency_columns_to_legacy_versions(tmp_path) -> None
         assert row["dependencies"] == "[]"
         assert row["code_hash"] == HASH
         assert row["tool_hash"] == HASH
-        assert row["resolved_dependencies"] is None
+        assert "resolved_dependencies" not in set(row.keys())
         assert row["runtime_version"] is None  # Unknown, so must be revalidated.
         assert repository.list_active_versions(conn) == []
+
+
+def test_initialize_replaces_legacy_resolved_columns_with_direct_dependencies(tmp_path) -> None:
+    db = Database(tmp_path / "old_manifest.sqlite3")
+    db.initialize()
+    tool_id = str(uuid4())
+    report_id = str(uuid4())
+    with db.transaction() as conn:
+        tool = candidate(tool_id, 1, [{"name": "pandas", "version": "2.2.3"}])
+        repository.insert_tool(conn, tool)
+        repository.insert_version(conn, tool)
+        conn.execute("ALTER TABLE tool_versions ADD COLUMN resolved_dependencies TEXT")
+        conn.execute("UPDATE tool_versions SET resolved_dependencies = '[]'")
+        conn.execute("DROP TABLE validation_reports")
+        conn.execute(
+            """CREATE TABLE validation_reports (
+                report_id TEXT PRIMARY KEY, tool_id TEXT NOT NULL,
+                version INTEGER NOT NULL, artifact_hash TEXT NOT NULL,
+                environment_id TEXT, resolved_dependencies TEXT,
+                static_findings TEXT NOT NULL, test_suite_id TEXT NOT NULL,
+                cases TEXT NOT NULL, outcomes TEXT NOT NULL,
+                policy_version TEXT NOT NULL, verdict TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )"""
+        )
+        conn.execute(
+            """INSERT INTO validation_reports VALUES (
+                ?, ?, 1, ?, NULL, '[]', '[]', 'suite', '["empty"]',
+                '[{"case_id":"empty","passed":true}]', 'policy-v1', 'PASS', ?
+            )""",
+            (report_id, tool_id, HASH, datetime.now(UTC).isoformat()),
+        )
+
+    db.initialize()
+    db.initialize()
+    with db.transaction() as conn:
+        version_columns = {row["name"] for row in conn.execute("PRAGMA table_info(tool_versions)")}
+        report_columns = {row["name"] for row in conn.execute("PRAGMA table_info(validation_reports)")}
+        report = repository.get_validation_report(conn, report_id)
+        assert "resolved_dependencies" not in version_columns | report_columns
+        assert json.loads(report["dependencies"]) == [{"name": "pandas", "version": "2.2.3"}]

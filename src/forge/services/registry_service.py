@@ -11,10 +11,10 @@ from uuid import UUID, uuid4
 from ..schemas import Approval, ToolProposal, ToolSpec, ToolStatus
 from ..schemas.RegistryRecords import ApprovalRecord
 from ..validation import validate_tool_proposal
-from . import repository
-from .integrity import compute_hash
-from .integrity import verify_code_hash
-from .repository import get_tool, get_version, list_versions, insert_tool, insert_version, get_latest_version
+from ..registry import repository
+from ..registry.integrity import compute_hash
+from ..registry.integrity import verify_code_hash
+from ..registry.repository import get_tool, get_version, list_versions, insert_tool, insert_version, get_latest_version
 
 
 def register_tool(
@@ -74,7 +74,6 @@ def register_version(
     new_tool.parent_version = tool.version
     new_tool.validation_report_id = None
     new_tool.approval_id = None
-    new_tool.resolved_dependencies = None
     new_tool.environment_id = None
 
     insert_version(conn, new_tool)
@@ -87,8 +86,7 @@ def get_tool_version(conn: sqlite3.Connection, tool_id, version) -> ToolSpec:
 
     data = dict(row)
 
-    for field in ("tags", "input_schema", "output_schema",
-                  "dependencies", "resolved_dependencies"):
+    for field in ("tags", "input_schema", "output_schema", "dependencies"):
         if data[field] is not None:
             data[field] = json.loads(data[field])
 
@@ -102,8 +100,7 @@ def get_latest_tool_version(conn: sqlite3.Connection, tool_id) -> ToolSpec:
 
     data = dict(row)
 
-    for field in ("tags", "input_schema", "output_schema",
-                  "dependencies", "resolved_dependencies"):
+    for field in ("tags", "input_schema", "output_schema", "dependencies"):
         if data[field] is not None:
             data[field] = json.loads(data[field])
 
@@ -121,8 +118,7 @@ def list_tool_versions(conn: sqlite3.Connection, tool_id, active = False) -> lis
     for row in rows:
         data = dict(row)
 
-        for field in ("tags", "input_schema", "output_schema",
-                        "dependencies", "resolved_dependencies"):
+        for field in ("tags", "input_schema", "output_schema", "dependencies"):
             if data[field] is not None:
                 data[field] = json.loads(data[field])
 
@@ -133,7 +129,7 @@ def list_tool_versions(conn: sqlite3.Connection, tool_id, active = False) -> lis
 def _tool_spec_from_row(row: sqlite3.Row) -> ToolSpec:
     """Convert rows used by the new listing operations."""
     data = dict(row)
-    for field in ("tags", "input_schema", "output_schema", "dependencies", "resolved_dependencies"):
+    for field in ("tags", "input_schema", "output_schema", "dependencies"):
         if data[field] is not None:
             data[field] = json.loads(data[field])
     return ToolSpec.model_validate(data)

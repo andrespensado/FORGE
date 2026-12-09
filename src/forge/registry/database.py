@@ -66,16 +66,45 @@ class Database:
             }
             additions = {
                 "dependencies": "TEXT NOT NULL DEFAULT '[]'",
-                "resolved_dependencies": "TEXT",
                 "runtime_version": "TEXT",
                 "environment_id": "TEXT",
             }
             connection.execute("BEGIN IMMEDIATE")
+            result_columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(execution_results)")
+            }
+            if "oom" in result_columns:
+                connection.execute("ALTER TABLE execution_results DROP COLUMN oom")
             for name, column_type in additions.items():
                 if name not in existing:
                     connection.execute(
                         f"ALTER TABLE tool_versions ADD COLUMN {name} {column_type}"
                     )
+            if "resolved_dependencies" in existing:
+                connection.execute(
+                    "ALTER TABLE tool_versions DROP COLUMN resolved_dependencies"
+                )
+            report_columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(validation_reports)")
+            }
+            if "dependencies" not in report_columns:
+                connection.execute(
+                    "ALTER TABLE validation_reports ADD COLUMN dependencies TEXT NOT NULL DEFAULT '[]'"
+                )
+                connection.execute(
+                    """UPDATE validation_reports
+                       SET dependencies = COALESCE((
+                           SELECT dependencies FROM tool_versions AS v
+                           WHERE v.tool_id = validation_reports.tool_id
+                             AND v.version = validation_reports.version
+                       ), '[]')"""
+                )
+            if "resolved_dependencies" in report_columns:
+                connection.execute(
+                    "ALTER TABLE validation_reports DROP COLUMN resolved_dependencies"
+                )
             legacy_executions = connection.execute(
                 "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'executions'"
             ).fetchone()
@@ -92,10 +121,10 @@ class Database:
                 connection.execute(
                     """INSERT INTO execution_results (
                         execution_id, status, output, exit_code, preparation_ms,
-                        duration_ms, timeout, oom, bounded_logs, error_type,
+                        duration_ms, timeout, bounded_logs, error_type,
                         error_category, created_at
                     ) SELECT execution_id, status, output, exit_code,
-                             preparation_ms, duration_ms, timeout, oom,
+                             preparation_ms, duration_ms, timeout,
                              bounded_logs, error_type, error_category, created_at
                       FROM executions"""
                 )

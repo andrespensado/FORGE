@@ -30,10 +30,6 @@ CREATE TABLE IF NOT EXISTS tool_versions (
     runner_version TEXT NOT NULL,
     dependencies TEXT NOT NULL DEFAULT '[]'
         CHECK (json_valid(dependencies) AND json_type(dependencies) = 'array'),
-    resolved_dependencies TEXT
-        CHECK (resolved_dependencies IS NULL OR (
-            json_valid(resolved_dependencies) AND json_type(resolved_dependencies) = 'array'
-        )),
     runtime_version TEXT NOT NULL,
     environment_id TEXT CHECK (environment_id IS NULL OR length(environment_id) = 64),
     PRIMARY KEY (tool_id, version),
@@ -50,10 +46,8 @@ CREATE TABLE IF NOT EXISTS validation_reports (
     version INTEGER NOT NULL,
     artifact_hash TEXT NOT NULL CHECK (length(artifact_hash) = 64),
     environment_id TEXT,
-    resolved_dependencies TEXT
-        CHECK (resolved_dependencies IS NULL OR (
-            json_valid(resolved_dependencies) AND json_type(resolved_dependencies) = 'array'
-        )),
+    dependencies TEXT NOT NULL DEFAULT '[]'
+        CHECK (json_valid(dependencies) AND json_type(dependencies) = 'array'),
     static_findings TEXT NOT NULL CHECK (json_valid(static_findings) AND json_type(static_findings) = 'array'),
     test_suite_id TEXT NOT NULL,
     cases TEXT NOT NULL CHECK (json_valid(cases) AND json_type(cases) = 'array'),
@@ -109,7 +103,6 @@ CREATE TABLE IF NOT EXISTS execution_results (
     preparation_ms INTEGER CHECK (preparation_ms IS NULL OR preparation_ms >= 0),
     duration_ms INTEGER NOT NULL CHECK (duration_ms >= 0),
     timeout INTEGER NOT NULL CHECK (timeout IN (0, 1)),
-    oom INTEGER NOT NULL CHECK (oom IN (0, 1)),
     bounded_logs TEXT NOT NULL,
     error_type TEXT,
     error_category TEXT,

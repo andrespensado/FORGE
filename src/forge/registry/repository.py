@@ -8,7 +8,6 @@ Rows contain JSON as text; insert operations accept validated DTOs.
 import json
 import sqlite3
 from datetime import datetime
-from typing import Any
 from uuid import UUID
 
 from ..schemas.RegistryRecords import (
@@ -54,10 +53,10 @@ def insert_version(conn: sqlite3.Connection, tool: ToolSpec) -> None:
             tool_id, version, description, tags, input_schema, output_schema,
             source_code, code_hash, tool_hash, status, created_at,
             parent_version, origin_run_id, validation_report_id, approval_id,
-            policy_version, runner_version, dependencies, resolved_dependencies,
-            runtime_version, environment_id
+            policy_version, runner_version, dependencies, runtime_version,
+            environment_id
         ) VALUES (
-            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
         )""",
         (
             _text(record["tool_id"]),
@@ -80,9 +79,6 @@ def insert_version(conn: sqlite3.Connection, tool: ToolSpec) -> None:
             record["policy_version"],
             record["runner_version"],
             _json(record.get("dependencies", [])),
-            _json(record["resolved_dependencies"])
-            if record.get("resolved_dependencies") is not None
-            else None,
             record["runtime_version"],
             record.get("environment_id"),
         ),
@@ -156,13 +152,12 @@ def list_versions(conn: sqlite3.Connection, tool_id: UUID | str) -> list[sqlite3
 
 
 def list_active_versions(conn: sqlite3.Connection) -> list[sqlite3.Row]:
-    """Discover only ACTIVE versions with a recorded, resolved environment."""
+    """Discover only ACTIVE versions with a recorded environment."""
     return conn.execute(
         """SELECT v.*, t.name
            FROM tool_versions AS v JOIN tools AS t ON t.tool_id = v.tool_id
            WHERE v.status = 'ACTIVE'
              AND v.runtime_version IS NOT NULL
-             AND v.resolved_dependencies IS NOT NULL
              AND v.environment_id IS NOT NULL
            ORDER BY t.name, v.version DESC"""
     ).fetchall()
@@ -209,23 +204,21 @@ def set_status(
     return cursor.rowcount == 1
 
 
-def set_resolution(
+def set_environment(
     conn: sqlite3.Connection,
     tool_id: UUID | str,
     version: int,
     tool_hash: str,
-    resolved_dependencies: list[dict[str, Any]],
     environment_id: str,
 ) -> bool:
-    """System-only write, once, before a version becomes VALIDATED."""
+    """Record an environment identity once, before validation completes."""
     cursor = conn.execute(
         """UPDATE tool_versions
-           SET resolved_dependencies = ?, environment_id = ?
+           SET environment_id = ?
            WHERE tool_id = ? AND version = ? AND tool_hash = ?
-             AND resolved_dependencies IS NULL
+             AND environment_id IS NULL
              AND status IN ('CANDIDATE', 'QUARANTINED', 'TESTING')""",
         (
-            _json(resolved_dependencies),
             environment_id,
             _text(tool_id),
             version,
@@ -244,10 +237,10 @@ def insert_validation_report(
     cursor = conn.execute(
         """INSERT INTO validation_reports (
             report_id, tool_id, version, artifact_hash, environment_id,
-            resolved_dependencies, static_findings, test_suite_id, cases,
+            dependencies, static_findings, test_suite_id, cases,
             outcomes, policy_version, verdict, created_at
         ) SELECT ?, v.tool_id, v.version, v.tool_hash, v.environment_id,
-                 v.resolved_dependencies, ?, ?, ?, ?, ?, ?, ?
+                 v.dependencies, ?, ?, ?, ?, ?, ?, ?
           FROM tool_versions AS v
           WHERE v.tool_id = ? AND v.version = ? AND v.tool_hash = ?""",
         (
@@ -381,8 +374,8 @@ def insert_execution_result(
     conn.execute(
         """INSERT INTO execution_results (
             execution_id, status, output, exit_code, preparation_ms, duration_ms,
-            timeout, oom, bounded_logs, error_type, error_category, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            timeout, bounded_logs, error_type, error_category, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         (
             _text(record["execution_id"]),
             record["status"],
@@ -391,7 +384,6 @@ def insert_execution_result(
             record.get("preparation_ms"),
             record["duration_ms"],
             int(record["timeout"]),
-            int(record["oom"]),
             record.get("bounded_logs", ""),
             record.get("error_type"),
             record.get("error_category"),
